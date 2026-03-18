@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plant Reference Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #efe6d8;
+        --panel: rgba(255, 251, 246, 0.84);
+        --panel-strong: #fffaf4;
+        --line: rgba(62, 49, 36, 0.12);
+        --text: #231b14;
+        --muted: #6e6052;
+        --accent: #466c45;
+        --accent-soft: rgba(70, 108, 69, 0.1);
+        --shadow: 0 24px 64px rgba(76, 57, 35, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(70, 108, 69, 0.12), transparent 22%),
+          radial-gradient(circle at top right, rgba(198, 120, 75, 0.14), transparent 20%),
+          linear-gradient(180deg, #f7f1e8 0%, var(--bg) 100%);
+        font-family: "Instrument Sans", sans-serif;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .page-shell {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+
+      .page-header {
+        margin-bottom: 22px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--accent);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-family: "Newsreader", serif;
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 5vw, 4.5rem);
+        line-height: 0.94;
+      }
+
+      h2 {
+        font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+        line-height: 1.05;
+      }
+
+      .intro {
+        max-width: 720px;
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+        line-height: 1.5;
+      }
+
+      .gallery-root {
+        display: grid;
+        gap: 28px;
+      }
+
+      .group-block {
+        display: grid;
+        gap: 14px;
+        padding: 22px 20px 20px;
+        border: 1px solid rgba(62, 49, 36, 0.1);
+        border-radius: 28px;
+        background: rgba(255, 250, 244, 0.5);
+        box-shadow: 0 18px 48px rgba(76, 57, 35, 0.08);
+      }
+
+      .group-title {
+        margin: 0;
+        padding: 0 2px 2px;
+        color: var(--accent);
+        font-size: clamp(1.4rem, 2.4vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .plant-card {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+      }
+
+      .plant-card-header {
+        padding: 18px 18px 10px;
+      }
+
+      .image-strip-wrap {
+        position: relative;
+      }
+
+      .plant-note {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 0.93rem;
+        line-height: 1.45;
+      }
+
+      .plant-search-link {
+        display: inline-flex;
+        margin-top: 10px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .plant-search-link:hover {
+        text-decoration: underline;
+      }
+
+      .image-strip {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(240px, 28vw);
+        gap: 12px;
+        overflow-x: auto;
+        padding: 12px 18px 18px;
+        scroll-snap-type: x proximity;
+      }
+
+      .image-strip::-webkit-scrollbar {
+        height: 10px;
+      }
+
+      .image-strip::-webkit-scrollbar-thumb {
+        background: rgba(62, 49, 36, 0.18);
+        border-radius: 999px;
+      }
+
+      .photo-tile,
+      .status-tile {
+        border-radius: 18px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(62, 49, 36, 0.08);
+        scroll-snap-align: start;
+        overflow: hidden;
+      }
+
+      .photo-tile {
+        min-height: 240px;
+        text-decoration: none;
+      }
+
+      .photo-tile img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        background: linear-gradient(180deg, rgba(70, 108, 69, 0.08), rgba(198, 120, 75, 0.1));
+      }
+
+      .photo-meta {
+        padding: 10px 12px 12px;
+      }
+
+      .photo-source {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.76rem;
+        line-height: 1.35;
+      }
+
+      .status-tile {
+        display: grid;
+        place-items: center;
+        min-height: 240px;
+        padding: 18px;
+        color: var(--muted);
+        text-align: center;
+        font-size: 0.95rem;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 760px) {
+        .page-shell {
+          padding: 20px 14px 28px;
+        }
+
+        .image-strip {
+          grid-auto-columns: minmax(220px, 82vw);
+          padding-inline: 14px;
+        }
+
+        .plant-card-header {
+          padding-inline: 14px;
+        }
+
+        .group-block {
+          padding: 18px 14px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <p class="eyebrow">Reference gallery</p>
+        <h1>Plant Photos</h1>
+        <p class="intro">
+          Each plant tries to load 3 to 5 photos from Wikimedia Commons using the cultivar name first, then broader
+          fallback searches when needed.
+        </p>
+      </header>
+
+      <div id="gallery-root" class="gallery-root"></div>
+    </main>
+
+    <template id="plant-card-template">
+      <article class="plant-card">
+        <div class="plant-card-header">
+          <h2 class="plant-name"></h2>
+          <p class="plant-note"></p>
+          <a class="plant-search-link" target="_blank" rel="noreferrer"></a>
+        </div>
+        <div class="image-strip-wrap">
+          <div class="image-strip" role="list"></div>
+        </div>
+      </article>
+    </template>
+
+    <script>
+      const plantGroups = [
+        {
+          label: "Top run along pavers",
+          plants: [
+            {
+              name: "Chondropetalum tectorum ('El Campo' if available)",
+              note: "",
+              queries: ["Chondropetalum tectorum El Campo", "Chondropetalum tectorum", "Chondropetalum"],
+            },
+            {
+              name: "Lomandra longifolia ('Platinum Beauty')",
+              note: "If you want a variegated variety.",
+              queries: ["Lomandra longifolia Platinum Beauty", "Lomandra longifolia", "Lomandra"],
+            },
+            {
+              name: "Raphiolepis umbellata 'Minor'",
+              note: "Possibly gets eaten by deer.",
+              queries: ["Raphiolepis umbellata Minor", "Raphiolepis umbellata", "Raphiolepis"],
+            },
+            {
+              name: "Coprosma 'Marble Queen' / 'Tequila Sunrise' / 'Pina Colada'",
+              note: "Marble Queen is green and white. Tequila Sunrise and Pina Colada have orange and reddish tones. May also get eaten by deer.",
+              queries: [
+                "Coprosma Marble Queen",
+                "Coprosma Tequila Sunrise",
+                "Coprosma Pina Colada",
+                "Coprosma",
+              ],
+            },
+          ],
+        },
+        {
+          label: "Hillside focal plants",
+          plants: [
+            {
+              name: "Arctostaphylos 'Howard McMinn'",
+              note: "Manzanita bush.",
+              queries: ["Arctostaphylos Howard McMinn", "Howard McMinn manzanita", "Arctostaphylos"],
+            },
+            {
+              name: "Ceanothus 'Julia Phelps'",
+              note: "Flowers in spring, so some bees, but not like lavender or rosemary.",
+              queries: ["Ceanothus Julia Phelps", "\"Julia Phelps\" ceanothus"],
+              requiredTerms: ["julia", "phelps"],
+            },
+            {
+              name: "Ceanothus 'Yankee Point'",
+              note: "Also a creeper. Flowers in spring, so some bees, but not like lavender or rosemary.",
+              queries: ["Ceanothus Yankee Point", "\"Yankee Point\" ceanothus"],
+              requiredTerms: ["yankee", "point"],
+            },
+            {
+              name: "Chondropetalum",
+              note: "",
+              queries: ["Chondropetalum", "Chondropetalum tectorum"],
+            },
+            {
+              name: "Leucadendrons (Safari Sunset, Ebony, Jester)",
+              note: "Examples include Safari Sunset, Ebony, and Jester.",
+              queries: ["Leucadendron Safari Sunset", "Leucadendron Jester", "Leucadendron Ebony", "Leucadendron"],
+            },
+            {
+              name: "Leucospermums (Veldfire, Tango, Scarlett Ribbons)",
+              note: "Examples include Veldfire, Tango, and Scarlett Ribbons.",
+              queries: [
+                "Leucospermum Veldfire",
+                "Leucospermum Tango",
+                "Leucospermum Scarlett Ribbons",
+                "Leucospermum",
+              ],
+            },
+          ],
+        },
+        {
+          label: "Groundcovers / creeping perennials",
+          plants: [
+            {
+              name: "Myoporum parvifolium",
+              note: "Some flowers, so some bees.",
+              queries: ["Myoporum parvifolium", "creeping boobialla"],
+            },
+            {
+              name: "Arctostaphylos 'Emerald Carpet'",
+              note: "Very slow growing, very low, and no bees.",
+              queries: ["Arctostaphylos Emerald Carpet", "Emerald Carpet manzanita", "Arctostaphylos"],
+            },
+            {
+              name: "Arctostaphylos 'Uva Ursi'",
+              note: "A little taller than Emerald Carpet, faster growing, and no bees.",
+              queries: ["Arctostaphylos Uva Ursi", "Arctostaphylos uva-ursi", "kinnikinnick"],
+            },
+            {
+              name: "Ceanothus 'Carmel Creeper'",
+              note: "Flowers in spring, so some bees, but not like lavender or rosemary.",
+              queries: ["Ceanothus Carmel Creeper", "Carmel Creeper ceanothus", "Ceanothus"],
+            },
+            {
+              name: "Iberis sempervirens",
+              note: "Lots of white flowers in early spring. Maybe better as accents than mass planting.",
+              queries: ["Iberis sempervirens", "evergreen candytuft"],
+            },
+            {
+              name: "Trachelospermum jasminoides",
+              note: "Taller groundcover, more like a low spreading shrub. Will flower and attract bees.",
+              queries: ["Trachelospermum jasminoides", "star jasmine"],
+            },
+          ],
+        },
+      ];
+
+      const galleryRoot = document.querySelector("#gallery-root");
+      const plantCardTemplate = document.querySelector("#plant-card-template");
+      const MAX_IMAGES = 5;
+      const MIN_IMAGES = 3;
+      const imageProbeCache = new Map();
+      const allowedMimePrefixes = ["image/jpeg", "image/png", "image/webp"];
+      const bannedTitlePatterns = [
+        /historic/i,
+        /archived?/i,
+        /archive/i,
+        /document/i,
+        /brochure/i,
+        /catalog/i,
+        /plate\b/i,
+        /illustration/i,
+        /herbarium/i,
+        /flora of/i,
+        /botanical.*magazine/i,
+        /\.pdf$/i,
+        /\.djvu$/i,
+        /\.svg$/i,
+        /\.tif$/i,
+        /\.tiff$/i,
+      ];
+
+      function renderStatusTile(message) {
+        const status = document.createElement("div");
+        status.className = "status-tile";
+        status.textContent = message;
+        return status;
+      }
+
+      function makeApiUrl(query) {
+        const params = new URLSearchParams({
+          action: "query",
+          format: "json",
+          origin: "*",
+          generator: "search",
+          gsrsearch: query,
+          gsrnamespace: "6",
+          gsrlimit: "10",
+          prop: "imageinfo|info",
+          iiprop: "url|mime",
+          iiurlwidth: "900",
+          inprop: "url",
+        });
+
+        return `https://commons.wikimedia.org/w/api.php?${params.toString()}`;
+      }
+
+      function makeRedirectUrl(title, width = 900) {
+        const fileName = title.replace(/^File:/, "");
+        return `https://commons.wikimedia.org/wiki/Special:Redirect/file/${encodeURIComponent(fileName)}?width=${width}`;
+      }
+
+      function isUsablePlantPhoto(result) {
+        if (!result.mimeType || !allowedMimePrefixes.includes(result.mimeType)) {
+          return false;
+        }
+
+        return !bannedTitlePatterns.some((pattern) => pattern.test(result.title));
+      }
+
+      function matchesRequiredTerms(result, plant) {
+        if (!plant.requiredTerms || !plant.requiredTerms.length) {
+          return true;
+        }
+
+        const haystack = `${result.title} ${result.sourceUrl}`.toLowerCase();
+        return plant.requiredTerms.every((term) => haystack.includes(term.toLowerCase()));
+      }
+
+      function canUseImageUrl(url) {
+        if (!url) {
+          return Promise.resolve(false);
+        }
+
+        if (imageProbeCache.has(url)) {
+          return imageProbeCache.get(url);
+        }
+
+        const probe = new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(true);
+          img.onerror = () => resolve(false);
+          img.src = url;
+        });
+
+        imageProbeCache.set(url, probe);
+        return probe;
+      }
+
+      async function resolveWorkingImageUrl(result) {
+        const candidates = [result.thumbUrl, result.redirectUrl, result.originalUrl];
+
+        for (const candidate of candidates) {
+          if (await canUseImageUrl(candidate)) {
+            return candidate;
+          }
+        }
+
+        return "";
+      }
+
+      async function searchCommons(query) {
+        const response = await fetch(makeApiUrl(query));
+        if (!response.ok) {
+          throw new Error(`Request failed for ${query}`);
+        }
+
+        const data = await response.json();
+        const pages = Object.values(data.query?.pages ?? {});
+
+        return pages
+          .filter((page) => page.imageinfo?.[0]?.thumburl)
+          .map((page) => ({
+            title: page.title.replace(/^File:/, ""),
+            thumbUrl: page.imageinfo[0].thumburl,
+            originalUrl: page.imageinfo[0].url || "",
+            redirectUrl: makeRedirectUrl(page.title),
+            mimeType: page.imageinfo[0].mime || "",
+            sourceUrl: page.canonicalurl || page.fullurl || page.imageinfo[0].descriptionurl || "",
+          }))
+          .filter(isUsablePlantPhoto);
+      }
+
+      async function loadPlantImages(plant) {
+        const seen = new Set();
+        const images = [];
+
+        for (const query of plant.queries) {
+          let results = [];
+          try {
+            results = await searchCommons(query);
+          } catch (error) {
+            continue;
+          }
+
+          for (const result of results) {
+            if (!matchesRequiredTerms(result, plant)) {
+              continue;
+            }
+
+            const key = result.originalUrl || result.thumbUrl || result.redirectUrl;
+            if (!key || seen.has(key)) {
+              continue;
+            }
+
+            const workingUrl = await resolveWorkingImageUrl(result);
+            if (!workingUrl) {
+              continue;
+            }
+
+            seen.add(key);
+            images.push({ ...result, displayUrl: workingUrl });
+
+            if (images.length >= MAX_IMAGES) {
+              return images;
+            }
+          }
+
+          if (images.length >= MIN_IMAGES) {
+            return images;
+          }
+        }
+
+        return images;
+      }
+
+      function renderPhotoTile(image) {
+        const link = document.createElement("a");
+        link.className = "photo-tile";
+        link.href = image.sourceUrl || image.thumbUrl;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.setAttribute("role", "listitem");
+
+        const img = document.createElement("img");
+        img.src = image.displayUrl;
+        img.alt = image.title;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+
+        const meta = document.createElement("div");
+        meta.className = "photo-meta";
+
+        const source = document.createElement("p");
+        source.className = "photo-source";
+        source.textContent = image.title;
+
+        meta.append(source);
+        link.append(img, meta);
+        return link;
+      }
+
+      function makeGoogleImagesUrl(plant) {
+        const params = new URLSearchParams({
+          tbm: "isch",
+          q: plant.queries[0] || plant.name,
+        });
+
+        return `https://www.google.com/search?${params.toString()}`;
+      }
+
+      async function renderPlantCard(target, groupLabel, plant) {
+        const fragment = plantCardTemplate.content.cloneNode(true);
+        const card = fragment.querySelector(".plant-card");
+        const name = fragment.querySelector(".plant-name");
+        const note = fragment.querySelector(".plant-note");
+        const searchLink = fragment.querySelector(".plant-search-link");
+        const strip = fragment.querySelector(".image-strip");
+
+        name.textContent = plant.name;
+        note.textContent = plant.note || "";
+        note.hidden = !plant.note;
+        searchLink.href = makeGoogleImagesUrl(plant);
+        searchLink.textContent = `Search Google Images for ${plant.name}`;
+        strip.append(renderStatusTile("Loading photos..."));
+        target.append(card);
+
+        const images = await loadPlantImages(plant);
+        strip.replaceChildren();
+
+        if (!images.length) {
+          strip.append(renderStatusTile("No Wikimedia Commons matches found for this plant."));
+          return;
+        }
+
+        for (const image of images) {
+          strip.append(renderPhotoTile(image));
+        }
+      }
+
+      async function initGallery() {
+        for (const group of plantGroups) {
+          const section = document.createElement("section");
+          section.className = "group-block";
+
+          const title = document.createElement("h2");
+          title.className = "group-title";
+          title.textContent = group.label;
+          section.append(title);
+          galleryRoot.append(section);
+
+          for (const plant of group.plants) {
+            await renderPlantCard(section, group.label, plant);
+          }
+        }
+      }
+
+      initGallery();
+    </script>
+  </body>
+</html>
